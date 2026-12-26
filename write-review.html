@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Write a Review | BookNook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar"><div class="container nav-inner"><a href="index.html" class="logo">Book<span>Nook</span></a><button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">☰</button><ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="explore.html">Explore</a></li><li><a href="book-details.html">Book Details</a></li><li><a href="watchlist.html">Watchlist</a></li><li><a href="edit-watchlist.html">Edit Watchlist</a></li><li><a href="write-review.html" class="active" aria-current="page">Write Review</a></li><li><a href="community-feed.html">Community</a></li><li><a href="profile.html">Profile</a></li><li><a href="settings.html">Settings</a></li><li><a href="about.html">About</a></li></ul><div class="nav-auth"><a href="login.html" class="btn btn-outline btn-sm">Login</a><a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a><button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch to Night Mode" aria-label="Switch to Night Mode">☀️</button></div></div></header>
+
+  <main class="section">
+    <div class="container">
+      <form id="reviewForm" class="form-card" novalidate>
+        <h1 class="section-title">Write a Review</h1>
+        <p class="section-subtitle">Share your thoughts with the BookNook community.</p>
+
+        <div class="form-group">
+          <label for="bookSelect">Book</label>
+          <select id="bookSelect" required>
+            <option value="">Select a book...</option>
+          </select>
+          <p class="form-error" id="bookError"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="userName">Your Name</label>
+          <input type="text" id="userName" placeholder="e.g. Ayesha" maxlength="40" required>
+          <p class="form-error" id="userError"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="rating">Rating</label>
+          <select id="rating" required>
+            <option value="">Select rating...</option>
+            <option value="5">5 – Excellent</option>
+            <option value="4">4 – Very Good</option>
+            <option value="3">3 – Good</option>
+            <option value="2">2 – Fair</option>
+            <option value="1">1 – Poor</option>
+          </select>
+          <p class="form-error" id="ratingError"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="reviewText">Your Review</label>
+          <textarea id="reviewText" rows="6" placeholder="What did you think of this book?" required></textarea>
+          <p class="form-error" id="textError"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="spoiler">
+            <input type="checkbox" id="spoiler"> This review contains spoilers
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit Review</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="container"><p>&copy; 2026 BookNook. Built for book lovers. · <a href="about.html">About</a></p></div></footer>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      var select = document.getElementById('bookSelect');
+      var form = document.getElementById('reviewForm');
+
+      // Populate books
+      getBooks().forEach(function (b) {
+        var opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = b.title + ' — ' + b.author;
+        select.appendChild(opt);
+      });
+
+      // Preselect from ?bookId=
+      var preId = new URLSearchParams(window.location.search).get('bookId');
+      if (preId) select.value = preId;
+
+      function setError(id, msg) {
+        document.getElementById(id).textContent = msg || '';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var bookId = select.value;
+        var user = document.getElementById('userName').value.trim();
+        var rating = parseInt(document.getElementById('rating').value, 10);
+        var text = document.getElementById('reviewText').value.trim();
+        var spoiler = document.getElementById('spoiler').checked;
+
+        setError('bookError', bookId ? '' : 'Please choose a book.');
+        setError('userError', user ? '' : 'Please enter your name.');
+        setError('ratingError', rating >= 1 && rating <= 5 ? '' : 'Please select a rating from 1 to 5.');
+        setError('textError', text ? '' : 'Please write your review.');
+
+        if (!bookId || !user || !(rating >= 1 && rating <= 5) || !text) return;
+
+        var reviews = getReviews();
+        reviews.push({
+          id: "rev-" + Date.now(),
+          bookId: bookId,
+          user: user,
+          rating: rating,
+          text: text,
+          spoiler: spoiler,
+          date: new Date().toISOString()
+        });
+        saveReviews(reviews);
+
+        showToast('Review submitted successfully!', 'success');
+        setTimeout(function () {
+          window.location.href = 'community-feed.html';
+        }, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>

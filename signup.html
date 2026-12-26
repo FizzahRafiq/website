@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create your BookNook account to start building your reading watchlist and writing reviews.">
+  <title>Sign Up - BookNook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">Book<span>Nook</span></a>
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="explore.html">Explore</a></li>
+        <li><a href="book-details.html">Book Details</a></li>
+        <li><a href="watchlist.html">Watchlist</a></li>
+        <li><a href="edit-watchlist.html">Edit Watchlist</a></li>
+        <li><a href="write-review.html">Write Review</a></li>
+        <li><a href="community-feed.html">Community</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li><a href="settings.html">Settings</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+
+      <div class="nav-auth">
+        <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+        <a href="signup.html" class="btn btn-primary btn-sm" aria-current="page">Sign Up</a>
+        <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch to Night Mode" aria-label="Switch to Night Mode">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="form-card">
+      <h1 class="section-title text-center">Create Your Account</h1>
+      <p class="section-subtitle text-center">Join BookNook and start your reading journey.</p>
+
+      <form id="signupForm" novalidate>
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" required>
+          <div class="form-error" id="nameError" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+          <div class="form-error" id="emailError" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="At least 6 characters" autocomplete="new-password" required>
+          <div class="form-error" id="passwordError" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Repeat your password" autocomplete="new-password" required>
+          <div class="form-error" id="confirmError" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div class="form-group checkbox-row">
+          <input type="checkbox" id="showPassword">
+          <label for="showPassword">Show passwords</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+      </form>
+
+      <p class="text-center text-muted mt-1">
+        Already have an account? <a href="login.html">Log in</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 BookNook. Built for book lovers. · <a href="about.html">About</a></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById("signupForm");
+      var nameInput = document.getElementById("name");
+      var emailInput = document.getElementById("email");
+      var passwordInput = document.getElementById("password");
+      var confirmInput = document.getElementById("confirmPassword");
+      var nameError = document.getElementById("nameError");
+      var emailError = document.getElementById("emailError");
+      var passwordError = document.getElementById("passwordError");
+      var confirmError = document.getElementById("confirmError");
+      var showPassword = document.getElementById("showPassword");
+
+      var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      function validate() {
+        var valid = true;
+        var name = nameInput.value.trim();
+        var email = emailInput.value.trim().toLowerCase();
+        var password = passwordInput.value;
+        var confirm = confirmInput.value;
+
+        nameError.textContent = "";
+        emailError.textContent = "";
+        passwordError.textContent = "";
+        confirmError.textContent = "";
+
+        if (!name || name.length < 2) {
+          nameError.textContent = "Please enter your full name (at least 2 characters).";
+          valid = false;
+        }
+        if (!email) {
+          emailError.textContent = "Email is required.";
+          valid = false;
+        } else if (!EMAIL_PATTERN.test(email)) {
+          emailError.textContent = "Please enter a valid email address.";
+          valid = false;
+        }
+        if (password.length < 6) {
+          passwordError.textContent = "Password must be at least 6 characters.";
+          valid = false;
+        }
+        if (confirm !== password) {
+          confirmError.textContent = "Passwords do not match.";
+          valid = false;
+        }
+        return valid;
+      }
+
+      showPassword.addEventListener("change", function () {
+        var type = showPassword.checked ? "text" : "password";
+        passwordInput.type = type;
+        confirmInput.type = type;
+      });
+
+      [nameInput, emailInput, passwordInput, confirmInput].forEach(function (input) {
+        input.addEventListener("input", function () {
+          nameError.textContent = "";
+          emailError.textContent = "";
+          passwordError.textContent = "";
+          confirmError.textContent = "";
+        });
+      });
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!validate()) {
+          showToast("Please fix the errors and try again.", "error");
+          return;
+        }
+
+        var name = nameInput.value.trim();
+        var email = emailInput.value.trim().toLowerCase();
+        var password = passwordInput.value;
+
+        var users = [];
+        try {
+          users = JSON.parse(localStorage.getItem("booknook_users")) || [];
+        } catch (err) {
+          users = [];
+        }
+
+        if (users.some(function (u) { return u.email === email; })) {
+          emailError.textContent = "An account with this email already exists.";
+          showToast("Email already registered.", "error");
+          return;
+        }
+
+        users.push({ name: name, email: email, password: password });
+        localStorage.setItem("booknook_users", JSON.stringify(users));
+        localStorage.setItem("booknook_current_user", JSON.stringify({ name: name, email: email }));
+
+        showToast("Account created! Welcome, " + name + "!", "success");
+        setTimeout(function () { window.location.href = "index.html"; }, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>

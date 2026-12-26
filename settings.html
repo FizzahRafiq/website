@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | BookNook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar"><div class="container nav-inner"><a href="index.html" class="logo">Book<span>Nook</span></a><button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">☰</button><ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="explore.html">Explore</a></li><li><a href="book-details.html">Book Details</a></li><li><a href="watchlist.html">Watchlist</a></li><li><a href="edit-watchlist.html">Edit Watchlist</a></li><li><a href="write-review.html">Write Review</a></li><li><a href="community-feed.html">Community</a></li><li><a href="profile.html">Profile</a></li><li><a href="settings.html" class="active" aria-current="page">Settings</a></li><li><a href="about.html">About</a></li></ul><div class="nav-auth"><a href="login.html" class="btn btn-outline btn-sm">Login</a><a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a><button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch to Night Mode" aria-label="Switch to Night Mode">☀️</button></div></div></header>
+
+  <main class="section">
+    <div class="container">
+      <h1 class="section-title">Settings</h1>
+      <p class="section-subtitle">Manage your BookNook preferences. Changes are saved automatically on this device.</p>
+
+      <div class="form-card" style="max-width:640px;margin:0 auto;">
+        <h2>Preferences</h2>
+
+        <div class="form-group">
+          <label for="notifications">
+            <input type="checkbox" id="notifications"> Enable notifications
+          </label>
+          <p class="text-muted">Get notified about community activity.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="readingReminders">
+            <input type="checkbox" id="readingReminders"> Enable reading reminders
+          </label>
+          <p class="text-muted">Gentle nudges to keep up with your watchlist.</p>
+        </div>
+
+        <h2 class="mt-1">Appearance</h2>
+        <p class="text-muted">
+          Use the ☀️ / 🌙 button in the top navigation bar to switch between Day Mode and Night Mode.
+          Your choice is remembered the next time you visit.
+        </p>
+
+        <h2 class="mt-1">Account</h2>
+        <button type="button" id="logoutBtn" class="btn btn-danger">Logout</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="container"><p>&copy; 2026 BookNook. Built for book lovers. · <a href="about.html">About</a></p></div></footer>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      var NOTIF_KEY = 'booknook_notifications';
+      var REMIND_KEY = 'booknook_reading_reminders';
+      var notif = document.getElementById('notifications');
+      var remind = document.getElementById('readingReminders');
+
+      function load(key) {
+        try { return localStorage.getItem(key) === 'true'; } catch (e) { return false; }
+      }
+      function save(key, value) {
+        try { localStorage.setItem(key, value ? 'true' : 'false'); } catch (e) { /* ignore */ }
+      }
+
+      notif.checked = load(NOTIF_KEY);
+      remind.checked = load(REMIND_KEY);
+
+      notif.addEventListener('change', function () {
+        save(NOTIF_KEY, notif.checked);
+        showToast('Notifications ' + (notif.checked ? 'enabled' : 'disabled') + '.', 'success');
+      });
+      remind.addEventListener('change', function () {
+        save(REMIND_KEY, remind.checked);
+        showToast('Reading reminders ' + (remind.checked ? 'enabled' : 'disabled') + '.', 'success');
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', function () {
+        try { localStorage.removeItem('bookverse_current_user'); } catch (e) { /* ignore */ }
+        showToast('You have been logged out.', 'success');
+        setTimeout(function () { window.location.href = 'login.html'; }, 800);
+      });
+    })();
+  </script>
+</body>
+</html>

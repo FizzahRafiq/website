@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About | BookNook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">Book<span>Nook</span></a>
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="explore.html">Explore</a></li>
+        <li><a href="book-details.html">Book Details</a></li>
+        <li><a href="watchlist.html">Watchlist</a></li>
+        <li><a href="edit-watchlist.html">Edit Watchlist</a></li>
+        <li><a href="write-review.html">Write Review</a></li>
+        <li><a href="community-feed.html">Community</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li><a href="settings.html">Settings</a></li>
+        <li><a href="about.html" class="active" aria-current="page">About</a></li>
+      </ul>
+      <div class="nav-auth">
+        <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+        <a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a>
+        <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch to Night Mode" aria-label="Switch to Night Mode">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <h1 class="section-title text-center">About BookNook</h1>
+        <p class="section-subtitle text-center">A free, community-driven home for book lovers.</p>
+
+        <div class="form-card" style="max-width:820px;margin:0 auto 2rem;">
+          <h2>What is BookNook?</h2>
+          <p>
+            BookNook is a free, non-SaaS community book review and reading watchlist platform.
+            Readers can discover books, keep a personal watchlist of titles they want to read,
+            write honest reviews, and see what other readers in the community are saying.
+            There are no subscriptions, no paywalls, and no premium tiers. It is built with
+            plain HTML, CSS, and vanilla JavaScript, and your data stays on your own device.
+          </p>
+
+          <h2 class="mt-1">Our Mission</h2>
+          <p>
+            Our mission is to make reading more social, accessible, and enjoyable. We want every
+            reader, whether casual or devoted, to have a simple, welcoming place to track what
+            they want to read and share what they thought, without cost or complexity.
+          </p>
+
+          <h2 class="mt-1">What You Can Do</h2>
+          <ul style="margin-left: 1.25rem; margin-bottom: 0.5rem;">
+            <li>Search and filter popular books by title, author, or genre.</li>
+            <li>Save books to your personal Reading Watchlist.</li>
+            <li>Write star-rated reviews with an optional spoiler blur.</li>
+            <li>Read the Community Feed of spoiler-safe reviews.</li>
+            <li>Switch between Day Mode and Night Mode.</li>
+          </ul>
+        </div>
+
+        <p class="text-center mt-1">
+          <a href="explore.html" class="btn btn-primary">Start Exploring</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 BookNook. Built for book lovers. · <a href="about.html">About</a></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

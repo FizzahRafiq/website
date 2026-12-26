@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Details | BookNook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar"><div class="container nav-inner"><a href="index.html" class="logo">Book<span>Nook</span></a><button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">☰</button><ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="explore.html">Explore</a></li><li><a href="book-details.html" class="active" aria-current="page">Book Details</a></li><li><a href="watchlist.html">Watchlist</a></li><li><a href="edit-watchlist.html">Edit Watchlist</a></li><li><a href="write-review.html">Write Review</a></li><li><a href="community-feed.html">Community</a></li><li><a href="profile.html">Profile</a></li><li><a href="settings.html">Settings</a></li><li><a href="about.html">About</a></li></ul><div class="nav-auth"><a href="login.html" class="btn btn-outline btn-sm">Login</a><a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a><button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch to Night Mode" aria-label="Switch to Night Mode">☀️</button></div></div></header>
+
+  <main class="section">
+    <div class="container">
+      <div id="bookDetails"></div>
+
+      <div id="reviewsSection" style="display:none; margin-top:2rem;">
+        <h2 class="section-title">Reader Reviews</h2>
+        <div id="bookReviews" class="review-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="container"><p>&copy; 2026 BookNook. Built for book lovers. · <a href="about.html">About</a></p></div></footer>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      function esc(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get('id');
+      var box = document.getElementById('bookDetails');
+      var book = id ? getBookById(id) || getBookById(Number(id)) : null;
+
+      if (!book) {
+        box.innerHTML =
+          '<div class="empty-state">' +
+          '<h2>Book not found</h2>' +
+          '<p class="text-muted">We couldn\'t find the book you\'re looking for.</p>' +
+          '<a href="explore.html" class="btn btn-primary mt-1">Browse Books</a>' +
+          '</div>';
+        return;
+      }
+
+      document.title = book.title + ' | BookNook';
+
+      var cover = String(book.cover || book.image || '');
+      var coverHtml = /[\/.]/.test(cover)
+        ? '<img src="' + esc(cover) + '" alt="Cover of ' + esc(book.title) + '" style="width:100%;height:100%;object-fit:cover;">'
+        : esc(cover || '📖');
+
+      var desc = book.description || book.desc || '';
+      var ratingText = book.rating != null ? '⭐ ' + esc(book.rating) : '';
+
+      box.innerHTML =
+        '<div class="book-card" style="display:flex;flex-wrap:wrap;gap:1.5rem;">' +
+          '<div class="book-cover" style="flex:0 0 220px;max-width:100%;">' + coverHtml + '</div>' +
+          '<div class="book-info" style="flex:1 1 280px;">' +
+            '<h1 class="book-title">' + esc(book.title) + '</h1>' +
+            '<p class="book-author">by ' + esc(book.author) + '</p>' +
+            '<div class="book-meta">' +
+              '<span class="badge">' + esc(book.genre) + '</span> ' +
+              '<span class="rating">' + ratingText + '</span>' +
+            '</div>' +
+            '<p class="book-desc">' + esc(desc) + '</p>' +
+            '<div class="book-actions">' +
+              '<button id="addWatchBtn" class="btn btn-primary" type="button"></button> ' +
+              '<a href="write-review.html?bookId=' + encodeURIComponent(book.id) + '" class="btn btn-outline">Write a Review</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      var btn = document.getElementById('addWatchBtn');
+      function updateBtn() {
+        if (isInWatchlist(book.id)) {
+          btn.textContent = '✓ In Watchlist';
+          btn.disabled = true;
+          btn.className = 'btn btn-secondary';
+        } else {
+          btn.textContent = '+ Add to Watchlist';
+          btn.disabled = false;
+          btn.className = 'btn btn-primary';
+        }
+      }
+      btn.addEventListener('click', function () {
+        addToWatchlist(book.id);
+        updateBtn();
+      });
+      updateBtn();
+
+      // Reviews for this book
+      var reviews = getReviews().filter(function (r) {
+        return String(r.bookId) === String(book.id);
+      }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+
+      var reviewsSection = document.getElementById('reviewsSection');
+      var list = document.getElementById('bookReviews');
+      reviewsSection.style.display = 'block';
+
+      if (!reviews.length) {
+        list.innerHTML =
+          '<div class="empty-state"><p class="text-muted">No reviews yet. Be the first to share your thoughts!</p></div>';
+        return;
+      }
+
+      list.innerHTML = reviews.map(function (r) {
+        var d = r.date ? new Date(r.date).toLocaleDateString() : '';
+        var stars = '⭐'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)));
+        var text = r.spoiler
+          ? '<p class="review-text spoiler-blur" onclick="toggleSpoiler(this)" title="Click to reveal spoiler">' + esc(r.text) + '</p>'
+          : '<p class="review-text">' + esc(r.text) + '</p>';
+        return '<article class="review-card">' +
+          '<div class="review-header">' +
+            '<span class="review-user">' + esc(r.user) + '</span>' +
+            '<span class="rating">' + stars + '</span>' +
+            '<span class="review-date">' + esc(d) + '</span>' +
+          '</div>' + text + '</article>';
+      }).join('');
+    })();
+  </script>
+</body>
+</html>

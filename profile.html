@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile | BookNook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar"><div class="container nav-inner"><a href="index.html" class="logo">Book<span>Nook</span></a><button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">☰</button><ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="explore.html">Explore</a></li><li><a href="book-details.html">Book Details</a></li><li><a href="watchlist.html">Watchlist</a></li><li><a href="edit-watchlist.html">Edit Watchlist</a></li><li><a href="write-review.html">Write Review</a></li><li><a href="community-feed.html">Community</a></li><li><a href="profile.html" class="active" aria-current="page">Profile</a></li><li><a href="settings.html">Settings</a></li><li><a href="about.html">About</a></li></ul><div class="nav-auth"><a href="login.html" class="btn btn-outline btn-sm">Login</a><a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a><button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch to Night Mode" aria-label="Switch to Night Mode">☀️</button></div></div></header>
+
+  <main class="section">
+    <div class="container">
+      <h1 class="section-title">My Profile</h1>
+
+      <div class="form-card" style="max-width:640px;margin:0 auto 2rem;">
+        <h2 id="profileName">Guest Reader</h2>
+        <p id="profileEmail" class="text-muted"></p>
+
+        <div style="display:flex;gap:2rem;flex-wrap:wrap;margin-top:1rem;">
+          <div>
+            <strong id="watchCount" style="font-size:1.75rem;">0</strong>
+            <p class="text-muted">Books in Watchlist</p>
+          </div>
+          <div>
+            <strong id="reviewCount" style="font-size:1.75rem;">0</strong>
+            <p class="text-muted">Reviews Written</p>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Recent Reviews</h2>
+      <div id="recentReviews" class="review-list"></div>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="container"><p>&copy; 2026 BookNook. Built for book lovers. · <a href="about.html">About</a></p></div></footer>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      function esc(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      // Current user (stored as JSON object or plain string)
+      var name = 'Guest Reader';
+      var email = '';
+      try {
+        var raw = localStorage.getItem('bookverse_current_user');
+        if (raw) {
+          try {
+            var u = JSON.parse(raw);
+            if (u && typeof u === 'object') {
+              name = u.name || u.username || u.fullName || name;
+              email = u.email || '';
+            } else if (typeof u === 'string' && u) {
+              name = u;
+            }
+          } catch (err) {
+            name = raw; // plain string, not JSON
+          }
+        }
+      } catch (err) { /* storage unavailable */ }
+
+      document.getElementById('profileName').textContent = name;
+      document.getElementById('profileEmail').textContent = email;
+
+      var reviews = getReviews();
+      document.getElementById('watchCount').textContent = getWatchlist().length;
+      document.getElementById('reviewCount').textContent = reviews.length;
+
+      var list = document.getElementById('recentReviews');
+      var recent = reviews.slice().sort(function (a, b) {
+        return new Date(b.date) - new Date(a.date);
+      }).slice(0, 5);
+
+      if (!recent.length) {
+        list.innerHTML =
+          '<div class="empty-state">' +
+          '<p class="text-muted">No reviews yet.</p>' +
+          '<a href="write-review.html" class="btn btn-primary mt-1">Write Your First Review</a>' +
+          '</div>';
+        return;
+      }
+
+      list.innerHTML = recent.map(function (r) {
+        var book = getBookById(r.bookId) || getBookById(Number(r.bookId));
+        var title = book ? book.title : 'Unknown book';
+        var d = r.date ? new Date(r.date).toLocaleDateString() : '';
+        var stars = '⭐'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)));
+        var text = r.spoiler
+          ? '<p class="review-text spoiler-blur" onclick="toggleSpoiler(this)" title="Click to reveal spoiler">' + esc(r.text) + '</p>'
+          : '<p class="review-text">' + esc(r.text) + '</p>';
+        return '<article class="review-card">' +
+          '<div class="review-header">' +
+            '<span class="review-user">' + esc(r.user) + '</span>' +
+            '<span class="review-book">' + esc(title) + '</span>' +
+            '<span class="rating">' + stars + '</span>' +
+            '<span class="review-date">' + esc(d) + '</span>' +
+          '</div>' + text + '</article>';
+      }).join('');
+    })();
+  </script>
+</body>
+</html>

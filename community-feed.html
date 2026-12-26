@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Feed | BookNook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar"><div class="container nav-inner"><a href="index.html" class="logo">Book<span>Nook</span></a><button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">☰</button><ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="explore.html">Explore</a></li><li><a href="book-details.html">Book Details</a></li><li><a href="watchlist.html">Watchlist</a></li><li><a href="edit-watchlist.html">Edit Watchlist</a></li><li><a href="write-review.html">Write Review</a></li><li><a href="community-feed.html" class="active" aria-current="page">Community</a></li><li><a href="profile.html">Profile</a></li><li><a href="settings.html">Settings</a></li><li><a href="about.html">About</a></li></ul><div class="nav-auth"><a href="login.html" class="btn btn-outline btn-sm">Login</a><a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a><button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch to Night Mode" aria-label="Switch to Night Mode">☀️</button></div></div></header>
+
+  <main class="section">
+    <div class="container">
+      <h1 class="section-title">Community Feed</h1>
+      <p class="section-subtitle">See what fellow readers are saying.</p>
+
+      <div id="reviewsContainer" class="review-list"></div>
+
+      <p class="text-center mt-1">
+        <a href="write-review.html" class="btn btn-primary">Write a Review</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="container"><p>&copy; 2026 BookNook. Built for book lovers. · <a href="about.html">About</a></p></div></footer>
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      renderReviews('reviewsContainer');
+    });
+  </script>
+</body>
+</html>

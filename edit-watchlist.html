@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Watchlist | BookNook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar"><div class="container nav-inner"><a href="index.html" class="logo">Book<span>Nook</span></a><button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">☰</button><ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="explore.html">Explore</a></li><li><a href="book-details.html">Book Details</a></li><li><a href="watchlist.html">Watchlist</a></li><li><a href="edit-watchlist.html" class="active" aria-current="page">Edit Watchlist</a></li><li><a href="write-review.html">Write Review</a></li><li><a href="community-feed.html">Community</a></li><li><a href="profile.html">Profile</a></li><li><a href="settings.html">Settings</a></li><li><a href="about.html">About</a></li></ul><div class="nav-auth"><a href="login.html" class="btn btn-outline btn-sm">Login</a><a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a><button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch to Night Mode" aria-label="Switch to Night Mode">☀️</button></div></div></header>
+
+  <main class="section">
+    <div class="container">
+      <h1 class="section-title">Edit Watchlist</h1>
+      <p class="section-subtitle">Remove books you no longer want on your reading list.</p>
+      <p><a href="watchlist.html" class="btn btn-outline btn-sm">← Back to Watchlist</a></p>
+
+      <div id="editWatchlistContainer" class="book-grid"></div>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="container"><p>&copy; 2026 BookNook. Built for book lovers. · <a href="about.html">About</a></p></div></footer>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      var container = document.getElementById('editWatchlistContainer');
+
+      function esc(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function render() {
+        var ids = getWatchlist();
+        var books = ids.map(function (id) {
+          return getBookById(id) || getBookById(Number(id));
+        }).filter(Boolean);
+
+        if (!books.length) {
+          container.className = '';
+          container.innerHTML =
+            '<div class="empty-state">' +
+            '<h2>Your watchlist is empty</h2>' +
+            '<p class="text-muted">Nothing to edit yet. Find a book you\'d like to read next.</p>' +
+            '<a href="explore.html" class="btn btn-primary mt-1">Explore Books</a>' +
+            '</div>';
+          return;
+        }
+
+        container.className = 'book-grid';
+        container.innerHTML = books.map(function (b) {
+          var cover = String(b.cover || b.image || '');
+          var coverHtml = /[\/.]/.test(cover)
+            ? '<img src="' + esc(cover) + '" alt="Cover of ' + esc(b.title) + '" style="width:100%;height:100%;object-fit:cover;">'
+            : esc(cover || '📖');
+          return '<article class="book-card">' +
+            '<div class="book-cover">' + coverHtml + '</div>' +
+            '<div class="book-info">' +
+              '<h3 class="book-title">' + esc(b.title) + '</h3>' +
+              '<p class="book-author">by ' + esc(b.author) + '</p>' +
+              '<div class="book-meta"><span class="badge">' + esc(b.genre) + '</span></div>' +
+              '<div class="book-actions">' +
+                '<button type="button" class="btn btn-danger btn-sm" data-remove="' + esc(b.id) + '">Remove</button> ' +
+                '<a href="book-details.html?id=' + encodeURIComponent(b.id) + '" class="btn btn-outline btn-sm">Details</a>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      container.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-remove]');
+        if (!btn) return;
+        var id = btn.getAttribute('data-remove');
+        removeFromWatchlist(id);
+        // Handle numeric ids stored as numbers
+        if (getWatchlist().some(function (w) { return String(w) === id; })) {
+          removeFromWatchlist(Number(id));
+        }
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

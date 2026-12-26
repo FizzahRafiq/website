@@ -1,0 +1,16 @@
+I am building a non-SaaS Book Review and Reading Watchlist Community website called "BookVerse" using pure HTML, CSS, and Vanilla JavaScript.
+
+I have 14 empty files: index.html, login.html, signup.html, explore.html, book-details.html, watchlist.html, write-review.html, community-feed.html, profile.html, settings.html, edit-watchlist.html, about.html, style.css, and script.js.
+
+First, give me ONLY two complete files:
+1. style.css - Modern clean responsive CSS with good color contrast, shared navbar, book card grid, buttons, form styles, toast notification, spoiler blur class, and empty-state styling.
+2. script.js - Vanilla JS with an array of 15 popular books (title, author, genre, rating, Open Library cover URL, description). Include functions using localStorage for: getBooks, getWatchlist, addToWatchlist, removeFromWatchlist, getReviews, saveReviews, showToast, renderBooks, renderWatchlist, and renderReviews with spoiler toggle support.
+
+Give complete, ready-to-paste code for style.css and script.js only. Do not include HTML yet.
+
+
+Now using the same style.css and script.js, give me complete ready-to-paste HTML code for these 2 pages:
+1. index.html - Home page with navigation bar linking to all 12 pages, hero section, and book grid container with id="homeBooks" that calls renderBooks('homeBooks') on load.
+2. login.html - Login form with email/password validation and link to signup.html.
+
+Include <link rel="stylesheet" href="style.css"> and <script src="script.js"></script>. Give only these 2 files.

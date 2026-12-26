@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Books | BookNook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar"><div class="container nav-inner"><a href="index.html" class="logo">Book<span>Nook</span></a><button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">☰</button><ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="explore.html" class="active" aria-current="page">Explore</a></li><li><a href="book-details.html">Book Details</a></li><li><a href="watchlist.html">Watchlist</a></li><li><a href="edit-watchlist.html">Edit Watchlist</a></li><li><a href="write-review.html">Write Review</a></li><li><a href="community-feed.html">Community</a></li><li><a href="profile.html">Profile</a></li><li><a href="settings.html">Settings</a></li><li><a href="about.html">About</a></li></ul><div class="nav-auth"><a href="login.html" class="btn btn-outline btn-sm">Login</a><a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a><button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch to Night Mode" aria-label="Switch to Night Mode">☀️</button></div></div></header>
+
+  <main class="section">
+    <div class="container">
+      <h1 class="section-title">Explore Books</h1>
+      <p class="section-subtitle">Search by title or author, or filter by genre.</p>
+
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="Search by title or author..." aria-label="Search books">
+        <select id="genreFilter" aria-label="Filter by genre">
+          <option value="All">All</option>
+          <option value="Classic">Classic</option>
+          <option value="Dystopian">Dystopian</option>
+          <option value="Romance">Romance</option>
+          <option value="Fantasy">Fantasy</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Sci-Fi">Sci-Fi</option>
+          <option value="Historical">Historical</option>
+          <option value="Self-Help">Self-Help</option>
+          <option value="Non-Fiction">Non-Fiction</option>
+          <option value="Drama">Drama</option>
+        </select>
+      </div>
+
+      <div id="exploreGrid" class="book-grid"></div>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="container"><p>&copy; 2026 BookNook. Built for book lovers. · <a href="about.html">About</a></p></div></footer>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      var BOOKS = getBooks();
+      var searchInput = document.getElementById('searchInput');
+      var genreFilter = document.getElementById('genreFilter');
+
+      function applyFilters() {
+        var q = searchInput.value.trim().toLowerCase();
+        var genre = genreFilter.value;
+
+        var filtered = BOOKS.filter(function (b) {
+          var matchesText =
+            !q ||
+            String(b.title || '').toLowerCase().indexOf(q) !== -1 ||
+            String(b.author || '').toLowerCase().indexOf(q) !== -1;
+          var matchesGenre =
+            genre === 'All' ||
+            String(b.genre || '').toLowerCase() === genre.toLowerCase();
+          return matchesText && matchesGenre;
+        });
+
+        renderBooks('exploreGrid', filtered);
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+      genreFilter.addEventListener('change', applyFilters);
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>
